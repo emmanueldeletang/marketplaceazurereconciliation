@@ -75,32 +75,8 @@ Marketplace and SAP stay simulated in live mode. To call SAP for real, set `SAP_
 Logic App (Standard) that uses the **SAP built-in connector** (Call BAPI / Send IDoc): the write-back payloads
 (`BAPI_INCOMINGINVOICE_CREATE1`, PO change, requisition) are POSTed there.
 
-## Publish to GitHub
 
-Configuration defaults to offline simulation. Supply live credentials through
-environment variables, never source code. Rotate any credentials previously embedded
-in local files before publishing. The local authentication administration script,
-virtual environments, `.env` files, editor settings, and runtime data are excluded
-by `.gitignore`.
 
-Run these commands from this project directory, not your home directory. Use the
-separate repository initialized here; do not copy any parent repository history.
-With GitHub CLI installed:
-
-```powershell
-gh auth login --hostname github.com --web
-gh api user --jq .login  # verify this is emmanueldeletang
-git status --short --untracked-files=all
-git add -- .gitignore README.md DEMO_SCRIPT.md app.py config.py demo_script.py requirements.txt recon static templates tests
-git diff --cached --stat
-git diff --cached        # review locally for credentials before committing
-git commit -m "Initial anonymized demo" -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
-gh repo create emmanueldeletang/marketplaceazurereconciliation --private --source . --remote origin --push
-```
-
-The final command creates a new private GitHub repository and uploads the commit.
-Choose an unused repository name if that name already exists. Review the staged
-files and stop if any credentials or local-only files appear.
 
 ## The scenario (18 lines, November 2026)
 
