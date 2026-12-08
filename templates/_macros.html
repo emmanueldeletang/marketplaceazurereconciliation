@@ -1,0 +1,3 @@
+{% macro money(x, cur='EUR') -%}{{ '{:,.2f}'.format(x).replace(',', ' ') }} {{ cur }}{%- endmacro %}
+{% macro pill(status, t) -%}<span class="pill {{ status }}">{{ t(status) }}</span>{%- endmacro %}
+{% macro reason(r, lang) -%}{% if r.issues %}{{ (r.issues|sort(attribute='level')|first)[lang] }}{% else %}—{% endif %}{%- endmacro %}

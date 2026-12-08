@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ t('audit_title') }}</h1><p class="sub">DocumentDB collection <span class="mono">audit</span></p>
+<table><tr><th>{{ t('when') }}</th><th>{{ t('who') }}</th><th>{{ t('id') }}</th><th>{{ t('what') }}</th><th>{{ t('system') }}</th><th>{{ t('result') }}</th></tr>
+{% for a in rows %}<tr><td class="mono">{{ a.ts }}</td><td>{{ a.user }}</td><td class="mono">{% if a.charge %}<a href="{{ url_for('charge', rid=a.charge) }}">{{ a.charge }}</a>{% else %}—{% endif %}</td>
+<td>{{ ACTIONS[a.action][lang] if a.action in ACTIONS else a.action }}</td><td>{{ a.system }}</td><td class="small">{{ a.message }}</td></tr>{% endfor %}</table>
+{% endblock %}

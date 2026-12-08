@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ t('app_title') }} – Microsoft</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot"></span><div>Microsoft<small>{{ t('app_title') }}</small></div></div>
+  <span class="badge demo">{{ t('demo_badge') }}</span>
+  <span class="badge mode" title="{{ store_info.target }}">{{ t('store') }} : {{ 'Azure DocumentDB (live)' if store_info.mode == 'live' else 'DocumentDB – simulation' }}</span>
+  <span class="spacer"></span>
+  <span class="small" style="opacity:.8">{{ t('period') }} {{ period }}</span>
+  <span class="lang"><a href="{{ url_for('set_lang', code='fr') }}" class="{{ 'on' if lang=='fr' }}">FR</a><a href="{{ url_for('set_lang', code='en') }}" class="{{ 'on' if lang=='en' }}">EN</a></span>
+</header>
+<nav class="tabs">
+  <a href="{{ url_for('dashboard') }}" class="{{ 'on' if active=='dashboard' }}">{{ t('nav_dashboard') }}</a>
+  <a href="{{ url_for('exceptions') }}" class="{{ 'on' if active=='exceptions' }}">{{ t('nav_exceptions') }}</a>
+  <a href="{{ url_for('agent_page') }}" class="{{ 'on' if active=='agent' }}">{{ t('nav_agent') }}</a>
+  <a href="{{ url_for('search') }}" class="{{ 'on' if active=='search' }}">{{ t('nav_search') }}</a>
+  <a href="{{ url_for('api_log') }}" class="{{ 'on' if active=='api' }}">{{ t('nav_api') }}</a>
+  <a href="{{ url_for('audit') }}" class="{{ 'on' if active=='audit' }}">{{ t('nav_audit') }}</a>
+  <a href="{{ url_for('architecture') }}" class="{{ 'on' if active=='arch' }}">{{ t('nav_arch') }}</a>
+</nav>
+<main>
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer>{{ t('footer') }}</footer>
+</body>
+</html>

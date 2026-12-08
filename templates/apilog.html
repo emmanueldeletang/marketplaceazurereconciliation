@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ t('api_title') }}</h1><p class="sub">{{ t('api_sub') }}</p>
+<table><tr><th>#</th><th>{{ t('when') }}</th><th>{{ t('system') }}</th><th>Request</th><th class="num">ms</th></tr>
+{% for c in calls %}<tr><td class="mono">{{ c.seq }}</td><td class="mono">{{ c.ts }}</td><td><b>{{ c.system }}</b>{% if c.simulated %}<br><span class="pill potential">simulated</span>{% endif %}</td>
+<td><span class="method {{ c.method }}">{{ c.method }}</span> <span class="mono small" style="word-break:break-all">{{ c.url }}</span>
+<details><summary>payload / response ({{ c.status }})</summary><pre>{{ c.request|tojson(indent=2) }}</pre><pre>{{ c.response_preview|tojson(indent=2) }}</pre></details></td><td class="num mono">{{ c.ms }}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">{{ t('never') }}</td></tr>{% endfor %}</table>
+{% endblock %}

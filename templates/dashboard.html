@@ -1,0 +1,49 @@
+{% extends 'base.html' %}{% from '_macros.html' import money, pill, reason %}
+{% block content %}
+<div class="row" style="align-items:center">
+  <div class="col"><h1>{{ t('app_title') }}</h1>
+    <p class="sub">{{ t('last_run') }} : {{ last_run or t('never') }}</p></div>
+  <div>
+    <form class="inline" method="post" action="{{ url_for('generate_demo_data') }}"><button class="btn ghost">{{ t('generate_data') }}</button></form>
+    <form class="inline" method="post" action="{{ url_for('run') }}"><button class="btn red">▶ {{ t('run') if not k else t('rerun') }}</button></form>
+    <form class="inline" method="post" action="{{ url_for('reset') }}"><button class="btn ghost">↺ {{ t('reset') }}</button></form>
+  </div>
+</div>
+<p class="sub">{{ t('generate_help') }}</p>
+
+<div class="card" style="margin-bottom:16px">
+  <h2 style="margin-top:0">{{ t('flow') }}</h2>
+  <div class="arch">
+    <div class="box"><h4>① {{ t('src_mp') }}</h4><p>Cost Management – cost details (PublisherType = Marketplace)</p></div>
+    <div class="box"><h4>② {{ t('src_po') }}</h4><p>Purchase orders + mappings (publisher / product)</p></div>
+    <div class="box"><h4>③ {{ t('src_sap') }}</h4><p>API_PURCHASEORDER_PROCESS_SRV · factures MIRO</p></div>
+    <div class="box core"><h4>④ {{ t('nav_agent') }}</h4><p>matched / potentially matched / unmatched · explication · action · audit</p></div>
+  </div>
+</div>
+
+{% if k %}
+<div class="row">
+  <div class="card kpi"><div class="l">{{ t('lines') }}</div><div class="v">{{ k.count }}</div></div>
+  <div class="card kpi"><div class="l">{{ t('total') }}</div><div class="v">{{ money(k.total) }}</div></div>
+  <div class="card kpi"><div class="l">{{ t('auto_rate') }}</div><div class="v">{{ k.auto_rate }} %</div></div>
+  <div class="card kpi"><div class="l">{{ t('at_risk') }}</div><div class="v" style="color:var(--red)">{{ money(k.at_risk) }}</div></div>
+</div>
+<div class="card" style="margin-top:16px">
+  <div class="bar"><span class="m" style="width:{{ 100*k.matched/k.count }}%"></span><span class="p" style="width:{{ 100*k.potential/k.count }}%"></span><span class="u" style="width:{{ 100*k.unmatched/k.count }}%"></span></div>
+  <div class="legend">
+    <span><i style="background:var(--ok)"></i>{{ t('matched') }} : {{ k.matched }} · {{ money(k.matched_amount) }}</span>
+    <span><i style="background:#E0A020"></i>{{ t('potential') }} : {{ k.potential }} · {{ money(k.potential_amount) }}</span>
+    <span><i style="background:var(--ko)"></i>{{ t('unmatched') }} : {{ k.unmatched }} · {{ money(k.unmatched_amount) }}</span>
+  </div>
+</div>
+<h2>{{ t('nav_exceptions') }} ({{ exceptions|length }})</h2>
+<table>
+  <tr><th>{{ t('id') }}</th><th>{{ t('publisher') }}</th><th>{{ t('entity') }}</th><th class="num">{{ t('amount') }}</th><th>{{ t('status') }}</th><th>{{ t('reason') }}</th><th></th></tr>
+  {% for r in exceptions %}
+  <tr><td class="mono">{{ r._id }}</td><td><b>{{ r.charge.productName }}</b><br><span class="muted small">{{ r.charge.publisherName }} · {{ r.charge.planName }}</span></td>
+    <td>{{ r.charge.entity }}</td><td class="num">{{ money(r.charge.amount, r.charge.billingCurrency) }}</td><td>{{ pill(r.status, t) }}</td>
+    <td class="small">{{ reason(r, lang) }}</td><td><a class="btn sm ghost" href="{{ url_for('charge', rid=r._id) }}">{{ t('open') }} →</a></td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

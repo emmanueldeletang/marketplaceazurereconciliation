@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ t('search_title') }}</h1><p class="sub">{{ t('search_sub') }}</p>
+<form method="get" action="{{ url_for('search') }}" class="card">
+  <div class="row" style="align-items:center"><div class="col" style="flex:4"><input type="text" name="q" value="{{ q }}" placeholder="{{ t('search_ph') }}" autofocus></div>
+  <input type="hidden" name="mode" value="{{ mode }}"><div><button class="btn">{{ t('search_btn') }}</button></div></div>
+  <p class="seg" style="margin:12px 0 0">{% for m in ['hybrid','bm25','vector'] %}<a href="{{ url_for('search', q=q, mode=m) }}" class="{{ 'on' if mode==m }}">{{ t('mode_' ~ m) }}</a>{% endfor %}</p>
+  <div class="chips small" style="margin-top:8px">{{ t('try') }} : {% for e in examples %}<a href="{{ url_for('search', q=e, mode=mode) }}">{{ e }}</a>{% endfor %}</div>
+</form>
+{% if res %}
+<p class="small muted" style="margin-top:12px">Engine : {{ res.engine }}</p>
+<div class="row">
+  {% if mode in ['hybrid','bm25'] %}<div class="card col"><h2 style="margin-top:0">BM25</h2><table>{% for h in res.bm25 %}<tr><td class="mono">#{{ loop.index }}</td><td>{{ h.title }}</td><td class="num mono">{{ h.score }}</td></tr>{% else %}<tr><td class="muted">0</td></tr>{% endfor %}</table></div>{% endif %}
+  {% if mode in ['hybrid','vector'] %}<div class="card col"><h2 style="margin-top:0">{{ t('mode_vector') }} (DiskANN)</h2><table>{% for h in res.vector %}<tr><td class="mono">#{{ loop.index }}</td><td>{{ h.title }}</td><td class="num mono">{{ h.score }}</td></tr>{% endfor %}</table></div>{% endif %}
+</div>
+<h2>{{ t('fused') }}</h2>
+<table><tr><th>#</th><th>Document</th><th>Ranks</th><th class="num">RRF</th></tr>
+{% for h in res.fused %}<tr><td class="mono">{{ loop.index }}</td><td><b>{{ h.title }}</b><br><span class="small muted">{{ h.content }}</span></td>
+<td class="small mono">{% for k2, v in h.ranks.items() %}{{ k2 }}{{ ' #' ~ v if v }}<br>{% endfor %}</td><td class="num mono">{{ h.score }}</td></tr>{% endfor %}</table>
+<details style="margin-top:12px" open><summary>{{ t('pipeline') }}</summary><pre>{{ res.pipeline }}</pre></details>
+{% endif %}
+{% endblock %}

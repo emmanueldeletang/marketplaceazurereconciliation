@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ t('nav_arch') }}</h1>
+<p class="sub">{{ 'Architecture cible (indicative) – le démonstrateur simule les systèmes externes.' if lang=='fr' else 'Indicative target architecture – the demonstrator simulates external systems.' }}</p>
+<div class="arch">
+  <div class="box"><h4>Azure Cost Management + Billing</h4><p>Cost details export (Marketplace lines) · Purchase orders &amp; mappings · supplemental documents</p></div>
+  <div class="box"><h4>SAP S/4HANA / ECC</h4><p>POs, supplier invoices (OData) · write-back via BAPI_INCOMINGINVOICE_CREATE1 / ME22N</p></div>
+  <div class="box"><h4>Azure Logic Apps (Standard)</h4><p>SAP built-in connector: Call BAPI, Call RFC, Send IDoc · approvals</p></div>
+  <div class="box"><h4>Microsoft Teams / Outlook</h4><p>{{ 'Notifications, validations des écarts' if lang=='fr' else 'Notifications, variance approvals' }}</p></div>
+  <div class="box core"><h4>Azure DocumentDB</h4><p>{{ 'Lignes, résultats, audit + base de connaissances (contrats, politiques) en recherche hybride BM25 + DiskANN + RRF' if lang=='fr' else 'Lines, results, audit + knowledge base (contracts, policies) with BM25 + DiskANN + RRF hybrid search' }}</p></div>
+  <div class="box core"><h4>{{ 'Agent de rapprochement' if lang=='fr' else 'Reconciliation agent' }}</h4><p>Copilot Studio {{ 'ou' if lang=='fr' else 'or' }} Microsoft Foundry · tools: get_exceptions, hybrid_search, park_invoice, create_mapping…</p></div>
+  <div class="box"><h4>Azure OpenAI</h4><p>Embeddings · {{ 'reformulation des explications (jamais les chiffres)' if lang=='fr' else 'explanation rephrasing (never the numbers)' }}</p></div>
+  <div class="box"><h4>Microsoft Fabric / Power BI</h4><p>{{ 'Tableau de bord Procurement, historique des rapprochements (option)' if lang=='fr' else 'Procurement dashboard, reconciliation history (optional)' }}</p></div>
+</div>
+<h2>{{ 'Configuration active' if lang=='fr' else 'Active configuration' }}</h2>
+<pre>{{ store_info|tojson(indent=2) }}</pre>
+{% endblock %}

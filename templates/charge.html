@@ -1,0 +1,39 @@
+{% extends 'base.html' %}{% from '_macros.html' import money, pill %}
+{% block content %}
+{% set c = r.charge %}
+<p class="small"><a href="{{ url_for('exceptions') }}">← {{ t('nav_exceptions') }}</a></p>
+<div class="row" style="align-items:center"><div class="col"><h1>{{ r._id }} · {{ c.productName }}</h1>
+<p class="sub">{{ c.publisherName }} · {{ c.planName }} · {{ c.entity }} · {{ c.chargeDate }}</p></div>
+<div>{{ pill(r.status, t) }} <span class="muted small">{{ t('confidence') }} {{ r.confidence }} %</span></div></div>
+
+<div class="row">
+  <div class="card col src"><h3>① {{ t('src_mp') }}</h3><dl class="kv">
+    <dt>InvoiceId</dt><dd class="mono">{{ c.invoiceId }}</dd><dt>PublisherId</dt><dd class="mono">{{ c.publisherId }}</dd><dt>OfferId</dt><dd class="mono">{{ c.offerId }}</dd>
+    <dt>ChargeType</dt><dd>{{ c.chargeType }}</dd><dt>{{ t('amount') }}</dt><dd>{{ money(c.amount, c.billingCurrency) }}</dd><dt>Subscription</dt><dd class="mono">{{ c.subscriptionName }}</dd><dt>Cost center</dt><dd class="mono">{{ c.costCenter }}</dd></dl></div>
+  <div class="card col src"><h3>② {{ t('src_po') }}</h3>{% if az_po %}<dl class="kv">
+    <dt>PO</dt><dd class="mono">{{ az_po._id }}</dd><dt>Billing profile</dt><dd class="mono">{{ az_po.billingProfile }}</dd><dt>Validity</dt><dd>{{ az_po.effectiveDate }} → {{ az_po.expirationDate }}</dd>
+    <dt>Budget</dt><dd>{{ money(az_po.allocatedBudget) }}</dd><dt>Mappings</dt><dd class="small">{% for m in az_po.mappings %}{{ m.scope }} : {{ m.publisherId }}{{ '.' ~ m.offerId if m.offerId }} ({{ m.status }})<br>{% endfor %}</dd></dl>
+    {% else %}<p class="muted">— {{ t('reason') }} : no active mapping</p>{% endif %}</div>
+  <div class="card col src"><h3>③ {{ t('src_sap') }}</h3>{% if sap_po %}<dl class="kv">
+    <dt>PurchaseOrder</dt><dd class="mono">{{ sap_po._id }} / {{ sap_po['items'][0].PurchaseOrderItem }}</dd><dt>CompanyCode</dt><dd>{{ sap_po.CompanyCode }}</dd>
+    <dt>Supplier</dt><dd class="small">{{ sap_po.Supplier }} – {{ sap_po.SupplierName }}</dd><dt>ZZ_PUBLISHER_ID</dt><dd class="mono">{{ sap_po['items'][0].ZZ_PUBLISHER_ID }}</dd>
+    <dt>Net / invoiced</dt><dd>{{ money(sap_po['items'][0].NetAmount, sap_po.DocumentCurrency) }} / {{ money(sap_po['items'][0].InvoicedAmount, sap_po.DocumentCurrency) }}</dd>
+    <dt>Validity</dt><dd>{{ sap_po.ValidityStartDate }} → {{ sap_po.ValidityEndDate }}</dd><dt>Contract</dt><dd>{{ sap_po.Contract or r.contract or '—' }}</dd></dl>
+    {% else %}<p class="muted">—</p>{% endif %}</div>
+</div>
+
+<div class="row" style="margin-top:16px">
+  <div class="card col"><h2 style="margin-top:0">{{ t('checks') }}</h2>
+    {% for ch in r.checks %}<div class="check"><span class="ic {{ ch.level }}">{{ '✓' if ch.level=='ok' else ('!' if ch.level=='warn' else '✕') }}</span><div><div>{{ ch[lang] }}</div><div class="d">{{ ch.detail }}</div></div></div>{% endfor %}
+    {% if r.posted_in_sap %}<p class="small"><b>{{ t('posted') }} :</b> {{ r.posted_in_sap|join(', ') }}</p>{% endif %}
+  </div>
+  <div class="col" style="display:flex;flex-direction:column;gap:16px">
+    <div class="card"><h2 style="margin-top:0">{{ t('explanation') }}</h2><div class="explain">{{ explanation }}</div></div>
+    <div class="card"><h2 style="margin-top:0">{{ t('actions') }}</h2>
+      {% if r.actions %}{% for a in r.actions %}
+      <form class="inline" method="post" action="{{ url_for('do_action', rid=r._id, action=a) }}"><button class="btn {{ 'red' if loop.first else 'ghost' }}" style="margin:0 6px 8px 0">{{ ACTIONS[a][lang] }} <span class="small" style="opacity:.75">· {{ ACTIONS[a].system }}</span></button></form>
+      {% endfor %}{% else %}<p class="muted">{{ t('no_action') }}</p>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

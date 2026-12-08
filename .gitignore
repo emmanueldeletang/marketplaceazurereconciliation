@@ -1,0 +1,24 @@
+# Local administration scripts (including alternate spelling).
+[Ee]nable-[Oo]penAI[Ll]ocalAuth.ps1
+[Ee]nable_[Oo]penAI[Ll]ocalAuth.ps1
+
+# Local credentials and developer settings.
+.env
+.env.*
+!.env.example
+.vscode/
+*.pem
+*.key
+
+# Python environments and generated files.
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local runtime data.
+data/
+*.log

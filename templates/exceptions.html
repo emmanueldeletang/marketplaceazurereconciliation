@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% from '_macros.html' import money, pill, reason %}
+{% block content %}
+<h1>{{ t('nav_exceptions') }}</h1>
+{% if not k %}<p class="sub">{{ t('never') }}</p>
+<form method="post" action="{{ url_for('run') }}"><button class="btn red">▶ {{ t('run') }}</button></form>
+{% else %}
+<p class="seg" style="margin:10px 0 16px">
+  <a href="{{ url_for('exceptions') }}" class="{{ 'on' if not status }}">{{ t('all') }} ({{ k.count }})</a><a href="{{ url_for('exceptions', status='matched') }}" class="{{ 'on' if status=='matched' }}">{{ t('matched') }} ({{ k.matched }})</a><a href="{{ url_for('exceptions', status='potential') }}" class="{{ 'on' if status=='potential' }}">{{ t('potential') }} ({{ k.potential }})</a><a href="{{ url_for('exceptions', status='unmatched') }}" class="{{ 'on' if status=='unmatched' }}">{{ t('unmatched') }} ({{ k.unmatched }})</a>
+</p>
+<table>
+  <tr><th>{{ t('id') }}</th><th>{{ t('publisher') }}</th><th>{{ t('entity') }}</th><th class="num">{{ t('amount') }}</th><th>{{ t('po_azure') }}</th><th>{{ t('po_sap') }}</th><th>{{ t('status') }}</th><th class="num">{{ t('confidence') }}</th><th>{{ t('reason') }}</th><th></th></tr>
+  {% for r in rows %}
+  <tr><td class="mono">{{ r._id }}</td><td><b>{{ r.charge.productName }}</b><br><span class="muted small">{{ r.charge.chargeType }} · {{ r.charge.planName }}</span></td><td>{{ r.charge.entity }}</td>
+    <td class="num">{{ money(r.charge.amount, r.charge.billingCurrency) }}</td><td class="mono">{{ r.charge.purchaseOrder or '—' }}</td><td class="mono">{{ r.sap_po or '—' }}</td>
+    <td>{{ pill(r.status, t) }}</td><td class="num">{{ r.confidence }} %</td><td class="small">{{ reason(r, lang) }}</td>
+    <td><a class="btn sm ghost" href="{{ url_for('charge', rid=r._id) }}">{{ t('open') }} →</a></td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

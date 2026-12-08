@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row" style="align-items:center"><div class="col"><h1>{{ t('agent_title') }}</h1><p class="sub">Copilot Studio / Foundry agent pattern · DocumentDB hybrid search grounding</p></div>
+<form class="inline" method="post"><input type="hidden" name="q" value="__clear__"><button class="btn ghost sm">{{ t('clear') }}</button></form></div>
+<form method="post" class="card"><div class="row" style="align-items:center"><div class="col" style="flex:4"><input type="text" name="q" placeholder="{{ t('agent_ph') }}" autofocus></div><div><button class="btn red">{{ t('ask') }}</button></div></div>
+<div class="chips small" style="margin-top:8px">{% for e in examples %}<a href="#" onclick="document.querySelector('input[name=q]').value=this.textContent;return false;">{{ e }}</a>{% endfor %}</div></form>
+<div class="chat">
+{% for turn in chat|reverse %}
+  <div class="q">{{ turn.q }}</div>
+  <div class="a"><div class="txt">{{ turn.a.answer }}</div>
+    {% if turn.a.actions %}<div class="trace">{% for a in turn.a.actions %}<form class="inline" method="post" action="{{ url_for('do_action', rid=turn.a.result_id, action=a.id) }}"><button class="btn sm {{ 'red' if loop.first else 'ghost' }}" style="margin:4px 6px 0 0">{{ a.label }}</button></form>{% endfor %}
+      <a class="small" href="{{ url_for('charge', rid=turn.a.result_id) }}">{{ t('open') }} {{ turn.a.result_id }} →</a></div>{% endif %}
+    <div class="trace"><b>{{ t('trace') }} :</b> {% for tr in turn.a.trace %}<code>{{ tr.tool }}</code> {% endfor %}{% for tr in turn.a.trace if tr.engine %}<br><span class="small">{{ tr.engine }}</span>{% endfor %}</div>
+    {% if turn.a.citations %}<div class="cite"><b>{{ t('sources') }} :</b>{% for c in turn.a.citations %}<details><summary>[{{ c.id }}] {{ c.title }}</summary><div class="small muted">{{ c.snippet }}</div></details>{% endfor %}</div>{% endif %}
+  </div>
+{% endfor %}
+</div>
+{% endblock %}
